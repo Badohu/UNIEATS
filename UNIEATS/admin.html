@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UNIEATS — Admin Panel</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    .admin-container { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 28px; }
+    .panel-box { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .panel-header { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--dark); display: flex; justify-content: space-between; align-items: center; }
+    .dropdown-select { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; background:white; font-family:'DM Sans',sans-serif; font-size:14px; outline:none; margin-bottom: 14px; }
+    .admin-card-row { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+    .badge-pending { background: #f1f5f9; color: #475569; }
+    .badge-preparing { background: var(--brand-light); color: var(--brand); }
+    .badge-shipping { background: #fef3c7; color: #d97706; }
+    .badge-delivered { background: #dcfce7; color: #15803d; }
+    .badge-declined { background: #fee2e2; color: #dc2626; }
+    .ctrl-btn { padding: 6px 12px; font-size: 12px; border-radius: 50px; border: 1px solid var(--border); background: white; cursor: pointer; margin-right: 4px; font-family: 'DM Sans', sans-serif; }
+    .ctrl-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .rmv-danger { color: #dc2626; border-color: rgba(220,38,38,0.15); }
+    .rmv-danger:hover { background: #fef2f2; border-color: #dc2626; color: #dc2626; }
+    @media(max-width: 950px) { .admin-container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<script>
+  const verifySess = JSON.parse(localStorage.getItem('fe_session') || 'null');
+  if(!verifySess || !verifySess.isAdmin) { window.location.href = 'login.html'; }
+</script>
+
+<nav class="nav">
+  <div class="logo">UNIEATS<span> Management</span></div>
+  <div class="nav-right">
+    <div class="user-pill" style="background: #1A0A00; border-color: #1A0A00;">
+      <div class="user-avatar" style="background: var(--brand)">A</div>
+      <span style="color: white">System Admin</span>
+    </div>
+    <button class="logout-btn" onclick="adminExit()" title="Sign out">↩</button>
+  </div>
+</nav>
+
+<div class="admin-container">
+  <div class="panel-box">
+    <div class="panel-header">Add Product Menu Item</div>
+    <form id="menu-creation-form" onsubmit="processFormItem(event)">
+      <div class="field"><label>Food Category</label><select id="form-category" class="dropdown-select"><option value="meals">🍛 Meals</option><option value="foodstuff">🌾 Foodstuff</option><option value="drinks">🍹 Drinks</option><option value="snacks">🍩 Snacks</option></select></div>
+      <div class="field"><label>Item Title</label><input type="text" id="form-name" required/></div>
+      <div class="field"><label>Price (GHS)</label><input type="number" id="form-price" required/></div>
+      <div class="field"><label>Emoji</label><input type="text" id="form-emoji" required/></div>
+      <div class="field"><label>Description</label><input type="text" id="form-desc" required/></div>
+      <button type="submit" class="checkout-btn">Upload Item</button>
+    </form>
+    <div class="divider" style="margin: 36px 0 24px;"></div>
+    <div class="panel-header">Menu Inventory<input type="text" id="search-inventory" placeholder="Filter items..." oninput="drawInventoryList(this.value)" style="max-width: 180px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 50px; outline: none;"/></div>
+    <div id="inventory-render-target"></div>
+  </div>
+
+  <div class="panel-box">
+    <div class="panel-header">Customer Orders<input type="text" id="search-orders" placeholder="Filter orders..." oninput="drawAdminOrders(this.value)" style="max-width: 180px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 50px; outline: none;"/></div>
+    <div id="orders-render-target"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SESSION_KEY = 'fe_session', ORDERS_KEY = 'fe_orders', ITEMS_KEY = 'fe_custom_items';
+
+  function adminExit() { localStorage.removeItem(SESSION_KEY); window.location.href = 'login.html'; }
+  function triggerToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+
+  function processFormItem(e) {
+    e.preventDefault();
+    const storedItems = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
+    storedItems.push({
+      id: Date.now(), category: document.getElementById('form-category').value,
+      name: document.getElementById('form-name').value, price: parseFloat(document.getElementById('form-price').value),
+      emoji: document.getElementById('form-emoji').value, desc: document.getElementById('form-desc').value, tag: ''
+    });
+    localStorage.setItem(ITEMS_KEY, JSON.stringify(storedItems));
+    triggerToast('Item added successfully!'); document.getElementById('menu-creation-form').reset(); drawInventoryList();
+  }
+
+  function purgeInventoryItem(id) {
+    let storedItems = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
+    storedItems = storedItems.filter(item => item.id !== id);
+    localStorage.setItem(ITEMS_KEY, JSON.stringify(storedItems));
+    triggerToast('Item deleted'); drawInventoryList();
+  }
+
+  function drawInventoryList(filterText = '') {
+    const list = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
+    const target = document.getElementById('inventory-render-target');
+    const matched = list.filter(item => item.name.toLowerCase().includes(filterText.toLowerCase()));
+    target.innerHTML = matched.map(i => `<div class="admin-card-row" style="display:flex; justify-content: space-between;"><div><strong>${i.emoji} ${i.name}</strong><br><span style="color:var(--brand)">GHS ${i.price}</span></div><button class="ctrl-btn rmv-danger" onclick="purgeInventoryItem(${i.id})">Delete</button></div>`).join('');
+  }
+
+  function modifyOrderStatus(orderId, stage) {
+    const history = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+    const targetIndex = history.findIndex(order => order.id === orderId);
+    if(targetIndex !== -1) {
+      history[targetIndex].status = stage;
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(history));
+      triggerToast(`Order marked as: ${stage}`);
+      drawAdminOrders();
+    }
+  }
+
+  function drawAdminOrders(filterText = '') {
+    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+    const target = document.getElementById('orders-render-target');
+    const reverseLog = [...orders].reverse();
+    const matched = reverseLog.filter(o => o.id.toLowerCase().includes(filterText.toLowerCase()) || o.customerName.toLowerCase().includes(filterText.toLowerCase()));
+
+    target.innerHTML = matched.map(o => {
+      const itemsListStr = o.items.map(i => `${i.emoji || ''} ${i.name} (x${i.qty})`).join(', ');
+      return `
+        <div class="admin-card-row">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-family: monospace; font-weight: bold; color: var(--brand); font-size:14px;">${o.id}</span>
+            <span class="status-badge badge-${o.status}">${o.status}</span>
+          </div>
+          <div style="font-size: 14px;"><strong>Customer:</strong> ${o.customerName} (${o.phone})</div>
+          <div style="font-size: 13px; color: var(--muted); margin: 6px 0;"><strong>Contents:</strong> ${itemsListStr}</div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom:12px;">Total: GHS ${o.total}</div>
+          
+          <div style="display: ${(o.status === 'delivered' || o.status === 'declined') ? 'none' : 'block'}">
+            ${o.status === 'pending' ? `
+              <button class="ctrl-btn" onclick="modifyOrderStatus('${o.id}', 'preparing')">✅ Approve Order</button>
+              <button class="ctrl-btn rmv-danger" onclick="modifyOrderStatus('${o.id}', 'declined')">❌ Decline</button>
+            ` : ''}
+            ${o.status === 'preparing' ? `<button class="ctrl-btn" onclick="modifyOrderStatus('${o.id}', 'shipping')">📦 Ship Package</button>` : ''}
+            ${o.status === 'shipping' ? `<button class="ctrl-btn" onclick="modifyOrderStatus('${o.id}', 'delivered')">✓ Confirm Arrival</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  drawInventoryList(); drawAdminOrders();
+</script>
+</body>
+</html>

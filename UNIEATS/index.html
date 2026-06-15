@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UNIEATS</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<script>
+  const checkSess = JSON.parse(localStorage.getItem('fe_session') || 'null');
+  if(checkSess && checkSess.isAdmin) { window.location.href = 'admin.html'; }
+</script>
+
+<nav class="nav">
+  <div class="logo">UNIEATS</div>
+  <div class="nav-right">
+    <div class="user-pill" id="user-pill">
+      <div class="user-avatar" id="user-avatar">K</div>
+      <span id="user-name">User</span>
+    </div>
+    <button class="cart-pill" onclick="toggleCart()">🛒 Cart <span class="badge" id="cart-count">0</span></button>
+    <button class="logout-btn" onclick="logout()" title="Sign out">↩</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-tag">🇬🇭 Ghanaian Cuisine</div>
+  <h1>Delicious meals,<br><em>delivered fast</em></h1>
+  <p id="hero-greeting">Fresh Ghanaian meals delivered to your door.</p>
+  <div class="hero-actions">
+    <button class="btn-solid" onclick="document.querySelector('.products-wrap').scrollIntoView({behavior:'smooth'})">Order Now</button>
+  </div>
+</section>
+
+<div class="section" style="padding-bottom: 0;">
+  <div class="field" style="max-width: 540px; margin-bottom: 24px;">
+    <label>🔍 Search Menu</label>
+    <input type="text" id="food-search" placeholder="Search foods or ingredients..." oninput="executeSearch(this.value)"/>
+  </div>
+  <div class="section-title">Browse by category</div>
+  <div class="chips">
+    <button class="chip active" onclick="switchCategory('meals',this)">🍛 Meals</button>
+    <button class="chip" onclick="switchCategory('foodstuff',this)">🌾 Foodstuff</button>
+    <button class="chip" onclick="switchCategory('drinks',this)">🍹 Drinks</button>
+    <button class="chip" onclick="switchCategory('snacks',this)">🍩 Snacks</button>
+  </div>
+</div>
+
+<div class="products-wrap"><div class="grid" id="products"></div></div>
+<div class="drawer-backdrop" id="backdrop" onclick="toggleCart()"></div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h2>Your cart</h2><button class="close-btn" onclick="toggleCart()">✕</button></div>
+  <div class="drawer-items" id="cart-items"></div>
+  <div class="drawer-foot">
+    <div class="price-row"><span>Subtotal</span><span id="subtotal">GHS 0</span></div>
+    <div class="price-row"><span>Delivery</span><span>GHS 5</span></div>
+    <div class="price-row total"><span>Total</span><span id="total">GHS 5</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Proceed to checkout</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div id="step-delivery">
+      <div class="modal-step">Step 1 of 3 — Delivery details</div>
+      <h2>Where to deliver?</h2>
+      <div class="field"><label>Full Name</label><input type="text" id="del-name"/></div>
+      <div class="field"><label>Phone</label><input type="tel" id="del-phone"/></div>
+      <div class="field"><label>Delivery Address</label><input type="text" id="del-addr"/></div>
+      <button class="pay-btn" onclick="goToPayment()">Continue to Payment</button>
+      <span class="cancel-link" onclick="closeCheckout()">Cancel</span>
+    </div>
+
+    <div id="step-payment" style="display:none">
+      <div class="modal-step">Step 2 of 3 — Payment</div>
+      <h2>Mobile Money</h2>
+      <div class="momo-grid">
+        <button class="momo-btn momo-mtn" onclick="selectNetwork('mtn',this)">MTN MoMo</button>
+        <button class="momo-btn momo-voda" onclick="selectNetwork('vodafone',this)">Vodafone Cash</button>
+      </div>
+      <div class="field"><label>Mobile Number</label><input id="pay-phone" type="tel"/></div>
+      <div class="field"><label>Amount (GHS)</label><input id="pay-amount" type="number" readonly/></div>
+      <button class="pay-btn" id="pay-now-btn" onclick="processPayment()">Pay now</button>
+      <span class="cancel-link" onclick="closeCheckout()">Cancel</span>
+    </div>
+
+    <div id="step-success" class="success-screen" style="display:none">
+      <div class="success-icon">🎉</div>
+      <h3>Order submitted!</h3>
+      <div class="order-id" id="order-id"></div>
+      <p>Your order is pending admin approval. You will receive a notification when it updates.</p>
+      
+      <div class="tracker" id="order-tracker-ui">
+        <div class="track-step active" id="t-step-pending">⏳ Pending Approval</div>
+        <div class="track-step" id="t-step-preparing">🍳 Preparing</div>
+        <div class="track-step" id="t-step-shipping">🛵 On the way</div>
+        <div class="track-step" id="t-step-delivered">🏠 Delivered</div>
+      </div>
+      
+      <button class="pay-btn" style="margin-top:24px" onclick="closeCheckout()">Back to menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

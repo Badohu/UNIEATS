@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UNIEATS — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --brand:#C8410A;--brand-light:#FAECE7;--dark:#1A0A00;
+      --surface:#FFFCFA;--muted:#8a7060;--border:rgba(200,65,10,0.15);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--dark);min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+
+    /* LEFT PANEL */
+    .left{background:var(--brand);padding:60px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .left::before{content:'';position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,0.08)}
+    .left::after{content:'';position:absolute;left:-40px;bottom:-40px;width:200px;height:200px;border-radius:50%;background:rgba(0,0,0,0.1)}
+    .left-logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:white;position:relative;z-index:1}
+    .left-logo span{font-style:italic;font-weight:400}
+    .left-hero{position:relative;z-index:1}
+    .left-hero h2{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:white;line-height:1.2;margin-bottom:16px}
+    .left-hero p{color:rgba(255,255,255,0.75);font-size:16px;line-height:1.7;font-weight:300}
+    .left-stats{display:flex;gap:32px;position:relative;z-index:1}
+    .stat .n{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:white}
+    .stat .l{font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px}
+    .food-emoji{font-size:80px;margin-bottom:24px;display:block}
+
+    /* RIGHT PANEL */
+    .right{background:var(--surface);padding:60px;display:flex;align-items:center;justify-content:center}
+    .form-wrap{width:100%;max-width:380px}
+    .form-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--dark);margin-bottom:6px}
+    .form-sub{color:var(--muted);font-size:14px;margin-bottom:36px;line-height:1.6}
+    .form-sub a{color:var(--brand);text-decoration:none;font-weight:500}
+
+    .tabs{display:flex;background:#f4ede8;border-radius:50px;padding:4px;margin-bottom:28px}
+    .tab{flex:1;padding:9px;text-align:center;border-radius:50px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.2s;font-family:'DM Sans',sans-serif}
+    .tab.active{background:white;color:var(--dark);box-shadow:0 2px 8px rgba(26,10,0,0.08)}
+
+    .field{margin-bottom:18px}
+    .field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.06em}
+    .field input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:12px;background:white;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--dark);outline:none;transition:border-color 0.15s,box-shadow 0.15s}
+    .field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(200,65,10,0.08)}
+
+    .err{background:#FEE2E2;color:#991B1B;font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:16px;display:none}
+    .err.show{display:block}
+
+    .submit-btn{width:100%;padding:14px;background:var(--brand);color:white;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.15s,transform 0.15s;margin-top:4px}
+    .submit-btn:hover{opacity:0.9;transform:translateY(-1px)}
+    .submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    .demo-btn{width:100%;padding:12px;background:transparent;border:1.5px solid var(--border);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--muted);cursor:pointer;transition:border-color 0.15s,color 0.15s}
+    .demo-btn:hover{border-color:var(--brand);color:var(--brand)}
+
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:8px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media(max-width:768px){
+      body{grid-template-columns:1fr}
+      .left{display:none}
+      .right{padding:40px 24px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="left">
+  <div class="left-logo"><span>UNIEATS</span></div>
+  <div class="left-hero">
+    <span class="food-emoji">🍲</span>
+    <h2>Authentic Ghanaian<br>food, at your door</h2>
+    <p>Order fresh meals and foodstuff from your favourite local vendors — delivered fast, every time.</p>
+  </div>
+  <div class="left-stats">
+    <div class="stat"><div class="n">30+</div><div class="l">Menu items</div></div>
+    <div class="stat"><div class="n">20min</div><div class="l">Avg delivery</div></div>
+    <div class="stat"><div class="n">4.9★</div><div class="l">Rating</div></div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="form-wrap">
+    <div class="form-title">Welcome back</div>
+    <p class="form-sub">New here? <a href="#" onclick="switchTab('register')">Create a free account</a></p>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Sign in</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <div id="err-msg" class="err"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="field"><label>Email address</label><input type="email" id="login-email" placeholder="you@example.com"/></div>
+      <div class="field"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"/></div>
+      <button class="submit-btn" id="login-btn" onclick="doLogin()">Sign in</button>
+      <div class="divider">or</div>
+      <button class="demo-btn" onclick="demoLogin()">Continue with demo account</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" style="display:none">
+      <div class="field"><label>Full name</label><input type="text" id="reg-name" placeholder="Kofi Mensah"/></div>
+      <div class="field"><label>Email address</label><input type="email" id="reg-email" placeholder="you@example.com"/></div>
+      <div class="field"><label>Phone number</label><input type="tel" id="reg-phone" placeholder="024 000 0000"/></div>
+      <div class="field"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 6 characters"/></div>
+      <button class="submit-btn" id="reg-btn" onclick="doRegister()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS_KEY = 'fe_users';
+const SESSION_KEY = 'fe_session';
+
+function getUsers(){
+  return JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
+}
+function saveUsers(u){
+  localStorage.setItem(USERS_KEY, JSON.stringify(u));
+}
+function setSession(user){
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+(function seedDemo(){
+  const users = getUsers();
+  // Standard user setup
+  if(!users.find(u=>u.email==='demo@foodUNIEATS.gh')){
+    users.push({id:'u_demo',name:'Demo User',email:'demo@foodUNIEATS.gh',phone:'0240000000',password:'demo123', isAdmin: false});
+  }
+  // Dedicated Admin system initialization
+  if(!users.find(u=>u.email==='admin@foodunieats.gh')){
+    users.push({id:'u_admin',name:'System Admin',email:'admin@foodUNIEATS.gh',phone:'0241112222',password:'admin123', isAdmin: true});
+  }
+  saveUsers(users);
+})();
+
+function switchTab(tab){
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('err-msg').classList.remove('show');
+  document.querySelector('.form-title').textContent = tab==='login'?'Welcome back':'Create account';
+}
+
+function showErr(msg){
+  const el = document.getElementById('err-msg');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function setLoading(btnId, loading){
+  const btn = document.getElementById(btnId);
+  if(loading){
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Please wait…';
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = btnId==='login-btn' ? 'Sign in' : 'Create account';
+  }
+}
+
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  if(!email||!pass){ showErr('Please fill in all fields.'); return; }
+
+  setLoading('login-btn', true);
+  setTimeout(()=>{
+    const users = getUsers();
+    const user = users.find(u=>u.email===email && u.password===pass);
+    if(user){
+      setSession(user);
+      if(user.isAdmin) {
+        window.location.href = 'admin.html';
+      } else {
+        window.location.href = 'index.html';
+      }
+    } else {
+      setLoading('login-btn', false);
+      showErr('Incorrect email or password.');
+    }
+  }, 900);
+}
+
+function demoLogin(){
+  document.getElementById('login-email').value = 'demo@foodUNIEATS.gh';
+  document.getElementById('login-pass').value = 'demo123';
+  setTimeout(doLogin, 300);
+}
+
+function doRegister(){
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+
+  if(!name||!email||!phone||!pass){ showErr('Please fill in all fields.'); return; }
+  if(pass.length < 6){ showErr('Password must be at least 6 characters.'); return; }
+
+  setLoading('reg-btn', true);
+  setTimeout(()=>{
+    const users = getUsers();
+    if(users.find(u=>u.email===email)){
+      setLoading('reg-btn', false);
+      showErr('An account with this email already exists.');
+      return;
+    }
+    const newUser = {id: 'u_' + Date.now(), name, email, phone, password: pass, isAdmin: false};
+    users.push(newUser);
+    saveUsers(users);
+    setSession(newUser);
+    window.location.href = 'index.html';
+  }, 900);
+}
+
+const checkedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
+if(checkedSession){
+  window.location.href = checkedSession.isAdmin ? 'admin.html' : 'index.html';
+}
+</script>
+</body>
+</html>
